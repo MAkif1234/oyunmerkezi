@@ -19276,7 +19276,7 @@ function cy3Draw(g, w, h) {
   const GOR = cyGor(), HH = !f && c.h > 0 ? c.h : 0; M3.begin(w, h, dpr, { eye, at, fov, sky, fog: [GOR * 0.52 + HH, GOR + HH * 1.6], ld: [0.45, 0.85, 0.3], amb: 0.2 + 0.32 * Lg, far: GOR + 70 + HH * 1.7,   /* v190: helikopter yükseldikçe sis ve görüş de uzasın (şehir kaybolmasın) */ near: (!f && c.h > 3 ? 0.4 + c.h * 0.02 : fp ? 0.05 : 0.1) * Math.max(1, GOR / 330) });   /* v178: uzak görüşte siyah çizgi (titreme) olmasın */   /* yüksekte titreme olmasın */ CY.eye = fp ? null : eye;   /* v176: ayarlanabilir görüş */
   if (CY.joy) CY.joy.ca = cam.a;
   cyBoxH(me.x, -0.05, me.y, Math.max(900, GOR * 2.6 + HH * 2.5), 0.1, Math.max(900, GOR * 2.6 + HH * 2.5), '#4a4f57');
-  const RC = Math.min(3, (GOR <= 350 ? 1 : GOR <= 600 ? 2 : 3) + (HH > 120 ? 1 : 0)), RL = Math.min(6, Math.max(2, Math.ceil(GOR / 110))), PP = CY_B * CY_CH, ci = Math.floor((me.x + fx * 60) / PP), cj = Math.floor((me.y + fz * 60) / PP), drawnA = new Set();
+  const GH = GOR + HH * 1.6, RC = Math.min(3, (GOR <= 350 ? 1 : GOR <= 600 ? 2 : 3) + (HH > 60 ? 1 : 0) + (HH > 200 ? 1 : 0)), RL = Math.min(6, Math.max(2, Math.ceil((GOR + HH * 0.6) / 110))),   /* v190: yüksekte daha geniş alan çizilsin */ PP = CY_B * CY_CH, ci = Math.floor((me.x + fx * 60) / PP), cj = Math.floor((me.y + fz * 60) / PP), drawnA = new Set();
   let made = 0;
   const wc = night ? '#ffd27a' : CY3_COL.w, we = night ? 0.9 : 0.2;
   for (let i = ci - RC; i <= ci + RC; i++) for (let j = cj - RC; j <= cj + RC; j++) {
@@ -19286,7 +19286,7 @@ function cy3Draw(g, w, h) {
   }
   // yakındaki arsalar ve satılık ev tabelaları
   const bi = Math.floor(me.x / CY_B), bj = Math.floor(me.y / CY_B);
-  { const RF = Math.min(10, Math.ceil(GOR / 64)), dn = new Set();   /* v182: uzaktaki arsalardaki yapılar basit kutu olarak görünsün */
+  { const RF = Math.min(12, Math.ceil(GH / 64)), dn = new Set();   /* v182: uzaktaki arsalardaki yapılar basit kutu olarak görünsün */
     for (let i = bi - RF; i <= bi + RF; i++) for (let j = bj - RF; j <= bj + RF; j++) { if (Math.abs(i - bi) <= RL && Math.abs(j - bj) <= RL) continue; if (!CY.chunks.has(Math.floor(i / CY_CH) + '_' + Math.floor(j / CY_CH))) continue;
       const b = cyBlock(i, j); if (b.type !== 'arsa' && !cyIsPub(b.type)) continue; let L = cyLotAt(i, j), bb = b; if (!L) continue; if (L.inA) { if (dn.has(L.inA)) continue; dn.add(L.inA); const [ai, aj] = L.inA.split('_').map(Number); bb = cyBlock(ai, aj); L = cyLotAt(ai, aj); if (!L) continue; } cyLotFar3(bb, L); } }
   for (let i = bi - RL; i <= bi + RL; i++) for (let j = bj - RL; j <= bj + RL; j++) {
