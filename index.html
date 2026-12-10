@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v206</title>
+<title>Oyun Merkezi v207</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -641,7 +641,6 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
       <label class="fld">Şifre<div class="pw-row"><input id="aPass" type="password" maxlength="64" autocomplete="current-password" placeholder="Şifren"><button type="button" id="aEye" aria-label="Şifreyi göster">👁️</button></div></label>
       <label class="fld hidden" id="aPass2Wrap">Şifre (tekrar)<input id="aPass2" type="password" maxlength="64" autocomplete="new-password" placeholder="Şifreni tekrar yaz"></label>
       <div class="auth-rule hidden" id="aPassRule">Şifre en az 6 karakter olmalı. Unutma — şifre sıfırlama yok!</div>
-      <div class="auth-rule" id="aPwNote">ℹ️ Oyunun yöneticisi şifreni görebilir. Başka bir yerde kullandığın şifreyi burada kullanma.</div>
       <div class="auth-err" id="aErr"></div>
       <button class="btn primary big" id="aGo">Giriş Yap</button>
     </div>
@@ -665,7 +664,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
 <section id="home" class="screen">
   <div class="user-chip"><div class="uc-row"><button class="chip coin" id="uCoins">🪙 0</button><button class="chip" id="uName">👤</button><button class="small-btn" id="uOut">Çıkış</button></div><div class="uc-row"><button class="small-btn" id="uAcc">👤 Hesap</button><button class="small-btn" id="uTop">🏆 Sıralama</button><button class="small-btn lang-btn" data-lang-open>🌐 Dil</button><button class="small-btn" id="uTheme">🎨 Tema</button><button class="small-btn" id="uOrient">📱 Yön</button><button class="small-btn" id="uCoupon">🎟️ Kupon</button><button class="small-btn" id="uIdea">💡 Oyun fikri</button></div></div>
   <div class="home-wrap">
-    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v206</span></h1>
+    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v207</span></h1>
     <p class="sub">Bir oyun seç ve oynamaya başla!</p>
     <div class="home-btns">
       <button class="shop-btn" id="uShop">🛒 Mağaza <span id="shopBtnCoins">🪙 0</span></button>
@@ -1055,7 +1054,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
         <div class="gc-badge">OYNA ▶</div>
       </button>
     </div>
-    <div class="ver-foot" id="verFoot">Sürüm v206</div>
+    <div class="ver-foot" id="verFoot">Sürüm v207</div>
     <div class="maker" data-notr>AKİF YAPIMCILIK</div>
   </div>
 </section>
@@ -1971,7 +1970,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v206';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v207';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
