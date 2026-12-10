@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v207</title>
+<title>Oyun Merkezi v208</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -664,7 +664,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
 <section id="home" class="screen">
   <div class="user-chip"><div class="uc-row"><button class="chip coin" id="uCoins">🪙 0</button><button class="chip" id="uName">👤</button><button class="small-btn" id="uOut">Çıkış</button></div><div class="uc-row"><button class="small-btn" id="uAcc">👤 Hesap</button><button class="small-btn" id="uTop">🏆 Sıralama</button><button class="small-btn lang-btn" data-lang-open>🌐 Dil</button><button class="small-btn" id="uTheme">🎨 Tema</button><button class="small-btn" id="uOrient">📱 Yön</button><button class="small-btn" id="uCoupon">🎟️ Kupon</button><button class="small-btn" id="uIdea">💡 Oyun fikri</button></div></div>
   <div class="home-wrap">
-    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v207</span></h1>
+    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v208</span></h1>
     <p class="sub">Bir oyun seç ve oynamaya başla!</p>
     <div class="home-btns">
       <button class="shop-btn" id="uShop">🛒 Mağaza <span id="shopBtnCoins">🪙 0</span></button>
@@ -1054,7 +1054,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
         <div class="gc-badge">OYNA ▶</div>
       </button>
     </div>
-    <div class="ver-foot" id="verFoot">Sürüm v207</div>
+    <div class="ver-foot" id="verFoot">Sürüm v208</div>
     <div class="maker" data-notr>AKİF YAPIMCILIK</div>
   </div>
 </section>
@@ -1970,7 +1970,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v207';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v208';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -18155,6 +18155,7 @@ function cyOnNet(m) {
 function cySendLot() { const P = cyP(), pl = {}; for (const k in P.plots) { const m = P.plots[k]; pl[k] = { y: m.y, it: m.it, lv: m.lv, cal: m.cal, kat: m.kat || 0, is: m.isim || '', ek: cyEkStr(m) }; } cySend('lot', { pl, n: myName() }); CY.lotT = 10; }
 function cyTick(dt) {
   const c = C.car, now = performance.now(), f = CY.foot; cyParaTick(dt);
+  if (!(CY.ocT > now)) { CY.ocT = now + 20000; cyOtherPay(); }   // v208: başka şehirlerdeki işletmelerin geliri de gelir
   if (!(CY.mgT > now)) { CY.mgT = now + 1500; cyMergeWatch(); if (!(CY.avT > now)) { CY.avT = now + 60000; cyAvmPull(); } }
   if (f && !CY.inside && !cyP().yara) for (const p of CY.pl.values()) { if (p.f || Math.abs(p.v || 0) < 4 || performance.now() - (p.last || 0) > 3000) continue; if (Math.hypot(p.dx - f.x, p.dy - f.y) < 2.3) { cyInjure(T("🚗 {0} sana çarptı!", String(p.n || '?').slice(0, 16))); break; } }   // v158: yürürken araba çarparsa
   { const P = cyP(), a0 = P.ac || 0; P.ac = Math.min(100, a0 + dt * 100 / 900);   /* v168: acıkma (15 dakikada dolar) */
@@ -18186,9 +18187,14 @@ function cyTick(dt) {
   for (const [kk, o] of CY.lots) if (now - o.last > 60000) CY.lots.delete(kk);
   CY.tickT -= dt; if (CY.tickT <= 0) { CY.tickT = 1; for (const p of CY.pl.values()) p.fr = cyIsFr(p.u); tvSync(); }
 }
+function cyOtherPlots() { const s = cyP(), cur = s.city || 'ist', o = []; for (const id in s.cc || {}) { if (id === cur) continue; const c = s.cc[id]; if (c && c.plots && typeof c.plots === 'object') o.push(c.plots); } return o; }   // v208: bulunmadığın şehirlerdeki arsalar
+function cyOtherPay() {                                          // v208: diğer şehirlerdeki işletmelerin kasası otomatik hesabına geçer
+  let tot = 0; for (const pl of cyOtherPlots()) for (const k in pl) { const m = pl[k]; if (!m || !m.y || m.y === 'ev' || !cyBizRate(m)) continue; const kk = cyKasa(m); if (kk > 0) { tot += kk; m.kb = 0; m.t = Date.now(); } }
+  if (tot > 0) { cyP().tl += tot; cySave(); } return tot;
+}
 function cyAwayPay() {                                         // v144: sen yokken işletmelerin kazandığı para şehre girince hesabına geçer
   const P = cyP(); let tot = 0, n = 0;
-  for (const k in P.plots) { const m = P.plots[k]; if (!m.y || m.y === 'ev' || !cyBizRate(m)) continue; const kk = cyKasa(m); if (kk > 0) { tot += kk; n++; m.kb = 0; m.t = Date.now(); } }
+  for (const pl of [P.plots, ...cyOtherPlots()]) for (const k in pl) { const m = pl[k]; if (!m || !m.y || m.y === 'ev' || !cyBizRate(m)) continue; const kk = cyKasa(m); if (kk > 0) { tot += kk; n++; m.kb = 0; m.t = Date.now(); } }   // v208: tüm şehirler
   if (tot <= 0) return 0;
   P.tl += tot; cySave();
   setTimeout(() => { if (!CY.on) return; cyFloat('🏦 +' + cyFmt(tot) + ' ₺'); toast(T("🏦 Sen yokken {0} işletmen {1} ₺ kazandı!", n, cyFmt(tot)), 4200); tone(1320, 0.08, { vol: 0.08 }); tone(1760, 0.12, { vol: 0.07, delay: 0.07 }); }, 900);
@@ -19274,7 +19280,7 @@ function cyFxDraw(g, w, h) {                                  // v138: kayan par
   if (CY.fx && CY.fx.length) { CY.fx = CY.fx.filter(f => now - f.b < 1800); CY.fx.forEach((f, k) => { const t = (now - f.b) / 1800; g.save(); g.globalAlpha = 1 - t * t; g.font = `900 ${Math.round(26 + 8 * Math.sin(Math.min(1, t * 4) * Math.PI))}px system-ui`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.55)'; const y = h * 0.42 - t * 90 - k * 34; g.strokeText(f.t, w / 2, y); g.fillStyle = f.c; g.fillText(f.t, w / 2, y); g.restore(); }); }
   if (CY.zzz && now - CY.zzz < 2200) { const t = (now - CY.zzz) / 2200; g.save(); g.textAlign = 'center'; for (let k = 0; k < 3; k++) { const tt = t * 1.4 - k * 0.2; if (tt < 0 || tt > 1) continue; g.globalAlpha = 1 - tt; g.font = `900 ${28 + k * 10}px system-ui`; g.fillStyle = '#cfe0ff'; g.fillText('Z', w / 2 + 30 + k * 26 + Math.sin(tt * 6) * 8, h * 0.5 - tt * 120 - k * 20); } g.restore(); }
 }
-const cyIncSec = () => { const P = cyP(); let r = 0; for (const k in P.plots) r += cyBizRate(P.plots[k]); return r / 60; };   // v195: işletmelerin saniyede kazandırdığı para (₺/dk ÷ 60)
+const cyIncSec = () => { const P = cyP(); let r = 0; for (const k in P.plots) r += cyBizRate(P.plots[k]); for (const pl of cyOtherPlots()) for (const k in pl) r += cyBizRate(pl[k]); return r / 60; };   // v208: tüm şehirler   // v195: işletmelerin saniyede kazandırdığı para (₺/dk ÷ 60)
 const cyIncTxt = v => v >= 100 ? cyFmt(v) : v >= 10 ? v.toFixed(1).replace('.', ',') : v.toFixed(2).replace('.', ',');
 const cyTopTxt = () => { const r = cyIncSec(); return `💵 ${cyFmt(cyP().tl)} ₺${r > 0 ? ` (+${cyIncTxt(r)} ₺/${T("sn")})` : ''} · ${cyIsNight() ? '🌙' : '☀️'} ${cyClock()}`; };
 /* ----- 2D çizim (yukarıdan) ----- */
