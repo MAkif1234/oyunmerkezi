@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v202</title>
+<title>Oyun Merkezi v203</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -665,7 +665,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
 <section id="home" class="screen">
   <div class="user-chip"><div class="uc-row"><button class="chip coin" id="uCoins">🪙 0</button><button class="chip" id="uName">👤</button><button class="small-btn" id="uOut">Çıkış</button></div><div class="uc-row"><button class="small-btn" id="uAcc">👤 Hesap</button><button class="small-btn" id="uTop">🏆 Sıralama</button><button class="small-btn lang-btn" data-lang-open>🌐 Dil</button><button class="small-btn" id="uTheme">🎨 Tema</button><button class="small-btn" id="uOrient">📱 Yön</button><button class="small-btn" id="uCoupon">🎟️ Kupon</button><button class="small-btn" id="uIdea">💡 Oyun fikri</button></div></div>
   <div class="home-wrap">
-    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v202</span></h1>
+    <h1 class="logo">🎮 Oyun Merkezi<span class="ver" id="verBadge">v203</span></h1>
     <p class="sub">Bir oyun seç ve oynamaya başla!</p>
     <div class="home-btns">
       <button class="shop-btn" id="uShop">🛒 Mağaza <span id="shopBtnCoins">🪙 0</span></button>
@@ -1055,7 +1055,7 @@ html[data-theme="white"] .hint,html[data-theme="white"] footer.hint{color:#333}
         <div class="gc-badge">OYNA ▶</div>
       </button>
     </div>
-    <div class="ver-foot" id="verFoot">Sürüm v202</div>
+    <div class="ver-foot" id="verFoot">Sürüm v203</div>
     <div class="maker" data-notr>AKİF YAPIMCILIK</div>
   </div>
 </section>
@@ -1971,7 +1971,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v202';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v203';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -19260,7 +19260,7 @@ function cyHud(g, w, h) {                                    // küçük harita 
     const ra = Math.atan2(tg[1] - me.y, tg[0] - me.x) - (CY.foot ? CY.foot.a : C.car.a + (CY.look ? CY.look.yaw : 0));
     g.save(); g.translate(bx + tw / 2, 62); g.rotate(ra); g.fillStyle = '#ffd93b'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2;
     g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-3, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.stroke(); g.restore();
-  } else if (CY.pl.size === 0) { const t2 = T("Şu an şehirde senden başka kimse yok. Biri girince burada görünecek."); g.font = '700 12px system-ui'; g.textAlign = 'left'; g.strokeText(t2, 12, cy + size / 2 + 60); g.fillStyle = '#fff'; g.fillText(t2, 12, cy + size / 2 + 60); }
+  }   // v203: "şehirde kimse yok" yazısı kaldırıldı
   if (cyLocked() && cyP().fp) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2 - 8, h / 2); g.lineTo(w / 2 + 8, h / 2); g.moveTo(w / 2, h / 2 - 8); g.lineTo(w / 2, h / 2 + 8); g.stroke(); }
   if (CY.joy && CY.joy.on && CY.foot) { g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(CY.joy.sx, CY.joy.sy, 46, 0, TAU); g.stroke(); const dx = CY.joy.x - CY.joy.sx, dy = CY.joy.y - CY.joy.sy, m = Math.hypot(dx, dy), k = m > 46 ? 46 / m : 1; g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(CY.joy.sx + dx * k, CY.joy.sy + dy * k, 20, 0, TAU); g.fill(); }
   if (CY.fade > 0) { g.fillStyle = `rgba(5,8,20,${Math.min(1, CY.fade)})`; g.fillRect(0, 0, w, h); }
