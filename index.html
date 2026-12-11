@@ -1970,7 +1970,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v208';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v209';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -5275,9 +5275,9 @@ function profSave() {
   try { const c = Object.assign({}, PROF); delete c.prog; localStorage.setItem(uk(PROF_KEY), JSON.stringify(c)); } catch (e) {}
   schedulePush();
 }
-const OYUN_ALTIN = 200;                            // v186: her oyun / seviye / maç bitince 200 altın
+const OYUN_ALTIN_MAX = 20, OYUN_ALTIN_KAYIP = 5;   // v209: her oyundan en fazla 20 altın, kaybedince 5 altın
 const OA = { xp: null };                           // puan (seviye) eskisi gibi oyundaki başarıya göre kalsın
-const oyunAltin = n => { OA.xp = Math.max(0, Math.min(20, Math.round(n || 0))); return OYUN_ALTIN; };
+const oyunAltin = (n, kayip) => { OA.xp = Math.max(0, Math.min(20, Math.round(n || 0))); return kayip ? OYUN_ALTIN_KAYIP : Math.max(OYUN_ALTIN_KAYIP, Math.min(OYUN_ALTIN_MAX, Math.round(n || 0))); };
 function addCoins(n, why, quiet) {
   n = Math.round(n);
   if (!n || !AUTH_UID) return 0;
@@ -5295,7 +5295,7 @@ function levelReward(n, prevStars, stars, firstClear) {
 }
 const coinLine = n => (n ? T("<div class=\"coin-line\">🪙 +{0} altın kazandın</div>", n) : '') + hsXpLine();
 function raceReward(r, kind) {
-  const amt = kind ? oyunAltin((kind === 'win' || kind === 'quit') ? 20 : kind === 'lose' ? 5 : kind === 'draw' ? 10 : 0) : 0;
+  const amt = kind ? oyunAltin((kind === 'win' || kind === 'quit') ? 20 : kind === 'lose' ? 5 : kind === 'draw' ? 10 : 0, kind === 'lose') : 0;
   const d = amt - (r.coins || 0); r.coins = amt;
   if (d) addCoins(d, null, true);
   if (kind && !r.xpDone) { r.xpDone = 1; hsGame(amt, kind === 'win' || kind === 'quit'); }
@@ -7562,7 +7562,7 @@ function dFinish(wi) {             // wi: kazanan (0 / 1), -1 = berabere
   let coins = 0;
   if (mode === 'ai') {
     const S = dStats(); S[wi === 0 ? 'w' : wi === 1 ? 'l' : 'd'][D.diff - 1]++; xPersist();
-    coins = addCoins(oyunAltin(wi === 0 ? Math.round([0, 5, 10, 20][D.diff] * (g === 'xox' ? 0.6 : DGM[g].coinMul || 1)) : wi < 0 ? 2 : 0), null, true); hsGame(coins, wi === 0 && D.diff === 3);
+    coins = addCoins(oyunAltin(wi === 0 ? Math.round([0, 5, 10, 20][D.diff] * (g === 'xox' ? 0.6 : DGM[g].coinMul || 1)) : wi < 0 ? 10 : 0, wi === 1), null, true); hsGame(coins, wi === 0 && D.diff === 3);
   }
   setTimeout(() => {
     if (D.g !== g || D.state !== 'done') return;
@@ -8941,7 +8941,7 @@ function tkShowEnd(info) {
   const kills = me && info.st[TK.me] ? info.st[TK.me][0] : 0;
   let coins = 0;
   if (my >= 0) {
-    coins = addCoins(oyunAltin((res === 'win' ? 25 : res === 'draw' ? 12 : 8) + kills * 2), null, true); hsGame(coins, res === 'win');
+    coins = addCoins(oyunAltin((res === 'win' ? 25 : res === 'draw' ? 12 : 8) + kills * 2, res === 'lose'), null, true); hsGame(coins, res === 'win');
     const S = xsave.duel.tank = xsave.duel.tank || {}; for (const f of ['w', 'l', 'd', 'p']) if (!Array.isArray(S[f])) S[f] = [0, 0, 0];
     S[res === 'win' ? 'w' : res === 'lose' ? 'l' : 'd'][TN.role === 'solo' ? 0 : 1]++;
     // tank puanı (dünya sıralaması): vuruş +1, galibiyet +10 (botlara karşı +5), beraberlik +4 (botlara karşı +2)
@@ -11476,7 +11476,7 @@ function bmShowEnd(info) {
   const kills = me && info.st[BM.me] ? info.st[BM.me][0] : 0;
   let coins = 0;
   if (my >= 0) {
-    coins = addCoins(oyunAltin((res === 'win' ? 25 : res === 'draw' ? 12 : 8) + kills * 2), null, true); hsGame(coins, res === 'win');
+    coins = addCoins(oyunAltin((res === 'win' ? 25 : res === 'draw' ? 12 : 8) + kills * 2, res === 'lose'), null, true); hsGame(coins, res === 'win');
     const S = xsave.duel.bomba = xsave.duel.bomba || {}; for (const f of ['w', 'l', 'd', 'p']) if (!Array.isArray(S[f])) S[f] = [0, 0, 0];
     const solo = TN.role === 'solo';
     S[res === 'win' ? 'w' : res === 'lose' ? 'l' : 'd'][solo ? 0 : 1]++;
@@ -14679,7 +14679,7 @@ const TDM = {
     X.state = 'done'; TA.over = true; TA.menu = null;
     if (m.ab) { xLeave(); show('alobby'); arRender(); toast(T("Oda sahibi maçı bitirdi."), 2600); return; }
     const rk = Array.isArray(m.rk) ? m.rk : [], win = rk[0] === TA.me, place = rk.indexOf(TA.me) + 1, w = TA.P[rk[0]];
-    const coins = addCoins(oyunAltin(win ? 40 : Math.max(5, 20 - place * 4)), null, true); hsGame(coins, win);
+    const coins = addCoins(oyunAltin(win ? 40 : Math.max(5, 20 - place * 4), !win), null, true); hsGame(coins, win);
     if (win && typeof gvAdd === 'function') gvAdd('kazan', 'kulesav', 1);
     $('xwTitle').textContent = win ? T("🏆 Kazandın!") : T("😕 {0} kazandı", w ? w.n : '?');
     $('xwStats').innerHTML = rk.map((i, j) => {
@@ -16649,7 +16649,7 @@ const MDA = {
     X.state = 'done'; MA.over = true; SVJ.on = false;
     if (m.ab) { xLeave(); show('alobby'); arRender(); toast(T("Oda sahibi maçı bitirdi."), 2600); return; }
     const rk = Array.isArray(m.rk) ? m.rk : [], win = rk[0] === MA.me, place = rk.indexOf(MA.me) + 1, w = MA.P[rk[0]];
-    const coins = addCoins(oyunAltin(win ? 40 : Math.max(5, 20 - place * 4)), null, true); hsGame(coins, win);
+    const coins = addCoins(oyunAltin(win ? 40 : Math.max(5, 20 - place * 4), !win), null, true); hsGame(coins, win);
     if (win && typeof gvAdd === 'function') gvAdd('kazan', 'meydan', 1);
     $('xwTitle').textContent = win ? T("🏆 Kazandın!") : T("😕 {0} kazandı", w ? w.n : '?');
     $('xwStats').innerHTML = rk.map((i, j) => {
