@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v222</title>
+<title>Oyun Merkezi v223</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v222';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v223';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -18942,15 +18942,21 @@ const cyBizDoor = (b, y) => { const d = CY_BIZD[y] || [21, 5], k = cyBs(cyLotG(b
 const CY_ADOOR = { hastane: [21, 9, 3.2, 2.4, 0.2, 1], market: [21, 7, 3.0, 2.3, 0.1, 1], pizza: [21, 7, 2.0, 2.3, 0.05, 1], benzin: [34.5, 13, 1.8, 2.1, 0.1, -1], havalimani: [21, 6, 4.6, 2.6, 0.05, 1], muze: [21, 8, 3.0, 3.8, 1.3, 1], gokdelen: [21, 8, 3.6, 3.85, 0.25, 1, 1], avm: [20.8, 6, 4, 2.5, 0.05, 1, 1] };   // v216: otomatik kapılar [x, duvar z, genişlik, yükseklik, alt y, yön (1: -z'ye bakar), iç ışık yok]
 function cyADoor3(b, y, D, kk) {                                // v216: yaklaşınca kendiliğinden açılan cam kayar kapı
   const d = CY_ADOOR[y]; if (!d) return; const k = kk || cyBs(cyLotG(b)), [x, z, w, h, y0, fc, noIn] = d, me = cyMe(), wx = b.x0 + CY_SW + x * k, wz = b.y0 + CY_SW + z * k;
-  const near = !CY.inside && Math.hypot(me.x - wx, me.y - wz) < (CY.foot ? 4.2 : 6) * k, key = b.i + ',' + b.j, M = CY.adr || (CY.adr = new Map()), now = performance.now(), st = M.get(key) || { o: 0, t: now };
+  const near = !CY.inside && Math.hypot(me.x - wx, me.y - wz) < (CY.foot ? 4.2 : 6) + (k - 1) * 0.8, key = b.i + ',' + b.j, M = CY.adr || (CY.adr = new Map()), now = performance.now(), st = M.get(key) || { o: 0, t: now };
   const dt = Math.min(0.1, Math.max(0, now - st.t) / 1000), o0 = st.o; st.t = now; st.o = clamp(st.o + (near ? 1 : -1) * dt * 2.6, 0, 1); M.set(key, st);
   if (o0 === 0 && st.o > 0 && near && CY.foot) { tone(300, 0.14, { type: 'triangle', vol: 0.025, to: 200 }); if (now - (CY.adH || 0) > 45000) { CY.adH = now; toast(T("🚪 Otomatik kapı · içeri girmek için kapıya doğru yürü"), 2400); } }
-  const e = st.o * st.o * (3 - 2 * st.o), zf = z - fc * 0.14, ym = y0 + h / 2;
-  if (!noIn) D('box', x, ym, z - fc * 0.1, w, h, 0.02, cyLight() < 0.5 ? '#ffe2a0' : '#fff4d6', 0, 0, 0, 0.7);   // içerisi (ışıklı)
-  D('box', x, y0 + h + 0.14, zf, w + 0.5, 0.28, 0.16, '#2d3436'); for (const sd of [-1, 1]) D('box', x + sd * (w / 2 + 0.12), ym, zf, 0.2, h, 0.16, '#2d3436');   // kapı kasası
-  D('box', x, y0 + h + 0.14, zf - fc * 0.1, 0.36, 0.1, 0.03, e > 0.5 ? '#2ecc71' : '#e74c3c', 0, 0, 0, 1);   // sensör ışığı
-  for (const sd of [-1, 1]) { const px = x + sd * (w / 4 + e * w / 2 * 0.9), pz = zf - fc * 0.12;   // iki cam kanat yana kayar
-    D('box', px, ym, pz, w / 2 - 0.04, h - 0.04, 0.05, 'rgba(200,235,255,.5)', 0, 0, 0, 0.2); D('box', px - sd * (w / 4 - 0.14), ym, pz - fc * 0.04, 0.05, Math.min(1.2, h * 0.4), 0.05, '#b2bec3'); D('box', px, y0 + 0.07, pz, w / 2 - 0.04, 0.1, 0.07, '#636e72'); D('box', px, y0 + h - 0.07, pz, w / 2 - 0.04, 0.1, 0.07, '#636e72'); }
+  const e = st.o * st.o * (3 - 2 * st.o), X0 = M3.xf; M3.xf = null;   // v223: kapı her zaman gerçek boyda (büyük arsada bina büyür, kapı büyümez)
+  try {
+    const cw = b.x0 + CY_SW + x * k, zw = b.y0 + CY_SW + z * k, Y0 = y0 * k, ym = Y0 + h / 2, Z = o => zw - fc * o, W = (m, px, py, pz, sx, sy, sz, c, em = 0) => M3.d(m, px, py, pz, sx, sy, sz, c, 0, 0, 0, em);
+    if (!noIn) W('box', cw, ym, Z(0.1), w, h, 0.02, cyLight() < 0.5 ? '#ffe2a0' : '#fff4d6', 0.7);   // içerisi (ışıklı)
+    W('box', cw, Y0 + h + 0.14, Z(0.14), w + 0.5, 0.28, 0.16, '#2d3436'); for (const sd of [-1, 1]) W('box', cw + sd * (w / 2 + 0.12), ym, Z(0.14), 0.2, h, 0.16, '#2d3436');   // kapı kasası
+    W('box', cw, Y0 + h + 0.14, Z(0.24), 0.36, 0.1, 0.03, e > 0.5 ? '#2ecc71' : '#e74c3c', 1);   // sensör ışığı
+    for (const sd of [-1, 1]) { const px = cw + sd * (w / 4 + e * w / 2 * 0.9), pz = Z(0.26);   // iki cam kanat yana kayar
+      W('box', px, ym, pz, w / 2 - 0.04, h - 0.04, 0.05, 'rgba(200,235,255,.5)', 0.2); W('box', px - sd * (w / 4 - 0.14), ym, Z(0.3), 0.05, Math.min(1.2, h * 0.4), 0.05, '#b2bec3'); W('box', px, Y0 + 0.07, pz, w / 2 - 0.04, 0.1, 0.07, '#636e72'); W('box', px, Y0 + h - 0.07, pz, w / 2 - 0.04, 0.1, 0.07, '#636e72'); }
+    if (k > 1.01) { const OW = w * k, OH = h * k, fw = (OW - w) / 2 - 0.22, th = OH - h - 0.28, gl = 'rgba(175,210,240,.32)';   // büyük binada kapının çevresi cam
+      if (fw > 0.05) for (const sd of [-1, 1]) { W('box', cw + sd * (w / 2 + 0.22 + fw / 2), Y0 + OH / 2, Z(0.1), fw, OH, 0.05, gl, 0.15); W('box', cw + sd * (OW / 2), Y0 + OH / 2, Z(0.14), 0.16, OH, 0.16, '#2d3436'); }
+      if (th > 0.05) W('box', cw, Y0 + h + 0.28 + th / 2, Z(0.1), OW, th, 0.05, gl, 0.15); }
+  } finally { M3.xf = X0; }
 }
 function cyStepH(x, y) {                                        // v216: müze merdiveni ve önündeki sahanlık (üstünde yürünür)
   const i = Math.floor(x / CY_B), j = Math.floor(y / CY_B), L0 = cyLotAt(i, j); if (!L0) return 0; const ak = L0.inA || i + '_' + j, L = L0.inA ? cyLotAt(...ak.split('_').map(Number)) : L0; if (!L || L.y !== 'muze') return 0;
@@ -21306,6 +21312,7 @@ function cyBiz3(b, L, near) {                                 // v137: hastane, 
   const ix = b.x0 + CY_SW, iy = b.y0 + CY_SW, y = L.y, q = CY_BIZP[y], night = cyLight() < 0.5, win = night ? '#ffd27a' : '#5a7aa3', we = night ? 0.9 : 0.25, E = CY.eye;
   const see = E && E[0] > ix + q[0] - 1.5 && E[0] < ix + q[2] + 1.5 && E[2] > iy + q[1] - 1.5 && E[2] < iy + q[3] + 1.5 && E[1] < q[4] + 2;
   const G = CY.grow == null ? 1 : CY.grow, D = (m, x, yy, z, sx, sy, sz, c, ry = 0, rx = 0, rz = 0, e = 0) => M3.d(m, ix + x, G < 1 ? 0.2 + (yy - 0.2) * G : yy, iy + z, sx, G < 1 ? sy * G : sy, sz, see ? ca3(c, 0.3) : c, ry, rx, rz, e);
+  const K = (M3.xf && M3.xf.k) || 1, Dn = (m, x, yy, z, sx, sy, sz, c, ry = 0, rx = 0, rz = 0, e = 0) => { const X = M3.xf; M3.xf = null; try { M3.d(m, ix + x * K, yy + (K - 1) * 0.26, iy + z * K, sx, sy, sz, see ? ca3(c, 0.3) : c, ry, rx, rz, e); } finally { M3.xf = X; } };   // v223: büyük arsada bina büyür ama içindeki eşyalar gerçek boyda kalır
   const box = (r, y0, hh, c, e = 0) => D('box', (r[0] + r[2]) / 2, y0 + hh / 2, (r[1] + r[3]) / 2, r[2] - r[0], hh, r[3] - r[1], c, 0, 0, 0, e);
   const cx = (q[0] + q[2]) / 2;
   if (CY_ADOOR[y]) cyADoor3(b, y, D);   // v216
@@ -21320,10 +21327,10 @@ function cyBiz3(b, L, near) {                                 // v137: hastane, 
     box([X0, Z0 + 10, X1, Z1], 0.2, 6.4, '#3d4452'); box([X0, Z0, X0 + 0.4, Z0 + 10], 0.2, 6.4, '#3d4452'); box([X1 - 0.4, Z0, X1, Z0 + 10], 0.2, 6.4, '#3d4452'); box([X0, Z0, X1, Z0 + 10], 6.2, 0.4, '#3d4452');   // v177: lobi içi dışarıdan görünür
     box([X0 + 0.4, Z0, X1 - 0.4, Z0 + 10], 0.2, 0.06, '#e9e4da'); for (let x = X0 + 1.5; x < X1 - 1; x += 3) for (let z = Z0 + 1.5; z < Z0 + 10; z += 3) if (((x + z) | 0) % 2) D('box', x, 0.265, z, 2.9, 0.01, 2.9, '#d6cfc1');   // mermer zemin
     D('box', 21, 3.3, Z0 + 9.95, 12, 5.8, 0.1, '#c8b79a'); D('box', 21, 4.6, Z0 + 9.88, 6, 0.8, 0.05, '#c8a96a', 0, 0, 0, 0.7);   // iç duvar + altın logo
-    for (const x of [16, 21, 26]) { D('box', x, 1.5, Z0 + 9.86, 1.7, 2.5, 0.06, '#b2bec3'); D('box', x, 1.5, Z0 + 9.84, 0.03, 2.5, 0.06, '#636e72'); D('box', x, 3.0, Z0 + 9.84, 0.6, 0.2, 0.03, '#e74c3c', 0, 0, 0, 1); }   // asansörler
-    D('box', 21, 0.75, Z0 + 5, 5, 1.1, 1, '#f5f6fa'); D('box', 21, 1.32, Z0 + 5, 5.2, 0.06, 1.2, '#2d3436'); D('box', 21, 0.7, Z0 + 4.48, 4.6, 0.7, 0.03, '#c8a96a', 0, 0, 0, 0.4);   // resepsiyon
-    for (let x = X0 + 3; x < X1 - 2; x += 4) for (const z of [Z0 + 3, Z0 + 7.5]) D('box', x, 6.15, z, 2.4, 0.05, 0.6, '#fffbe8', 0, 0, 0, 1);   // tavan ışıkları
-    for (const x of [X0 + 1.5, X1 - 1.5]) { D('cyl', x, 0.6, Z0 + 2, 0.9, 0.8, 0.9, '#f5f6fa'); D('sph', x, 1.6, Z0 + 2, 1.2, 1.4, 1.2, '#27ae60'); }
+    for (const x of [16, 21, 26]) { Dn('box', x, 1.5, Z0 + 9.86, 1.7, 2.5, 0.06, '#b2bec3'); Dn('box', x, 1.5, Z0 + 9.84, 0.03, 2.5, 0.06, '#636e72'); Dn('box', x, 3.0, Z0 + 9.84, 0.6, 0.2, 0.03, '#e74c3c', 0, 0, 0, 1); }   // asansörler (v223: gerçek boy)
+    Dn('box', 21, 0.75, Z0 + 5, 5, 1.1, 1, '#f5f6fa'); Dn('box', 21, 1.32, Z0 + 5, 5.2, 0.06, 1.2, '#2d3436'); Dn('box', 21, 0.7, Z0 + 5 - 0.52 / K, 4.6, 0.7, 0.03, '#c8a96a', 0, 0, 0, 0.4);   // resepsiyon
+    for (let x = X0 + 3; x < X1 - 2; x += 4) for (const z of [Z0 + 3, Z0 + 7.5]) Dn('box', x, 6.15 * K - (K - 1) * 0.26, z, 2.4, 0.05, 0.6, '#fffbe8', 0, 0, 0, 1);   // tavan ışıkları
+    for (const x of [X0 + 1.5, X1 - 1.5]) { Dn('cyl', x, 0.6, Z0 + 2, 0.9, 0.8, 0.9, '#f5f6fa'); Dn('sph', x, 1.6, Z0 + 2, 1.2, 1.4, 1.2, '#27ae60'); }
     for (const sd of [-1, 1]) D('box', 21 + sd * (1.8 + (X1 - X0 - 3.6) / 4 - 0.4), 3.3, Z0 + 0.02, (X1 - X0) / 2 - 2.2, 5.8, 0.05, 'rgba(175,210,240,.32)', 0, 0, 0, 0.15);   // ön cam (ortası açık kapı)
     D('box', 21, 5.2, Z0 + 0.02, 3.6, 2, 0.05, 'rgba(175,210,240,.32)', 0, 0, 0, 0.15);
     for (let t = 0; t <= 8; t++) if (t !== 4) D('box', X0 + 0.5 + (X1 - X0 - 1) * t / 8, 3.3, Z0 - 0.1, 0.2, 6.2, 0.2, fr); for (const sd of [-1, 1]) D('box', 21 + sd * 1.8, 2.1, Z0 - 0.1, 0.25, 4.2, 0.25, fr);
