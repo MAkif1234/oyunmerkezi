@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v220</title>
+<title>Oyun Merkezi v221</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v220';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v221';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -3596,7 +3596,7 @@ window.addEventListener('keydown', e => {                   // v135: şehir tuş
     }
     if (e.pointerType === 'mouse' && e.button === 0 && C.d3 && mode !== 'phone') {   // v137: tıkla → fareyle etrafa bak (Esc bırakır)
       e.stopImmediatePropagation(); e.preventDefault();
-      if (!cyLocked()) mlLock($('ccv'));   /* v220: ham fare + sıçrama süzgeci */
+      if (!cyLocked()) mlLock($('ccv'));   /* v221: ham fare + sıçrama süzgeci */
       return;
     }
     if (CY.foot) CY.joy = { on: true, sx: x, sy: y, x, y, id: e.pointerId, ca: CY.joy && CY.joy.ca };
@@ -14246,8 +14246,123 @@ const PV_ZPAL = { e: { A: '#4fd3cc', a: '#1d8a84', Z: '#c9fbf6' }, k: { A: '#4c4
 const PV_PAL = { T: '#2fb8b0', U: '#b9f7f1', n: '#3b3437', m: '#6f646a', s: '#e8e2d0', e: '#1d5f5a', E: '#2fa39a', q: '#9df0e4', L: '#8f9aa8', W: '#eef3f8', G: '#d9a93a', h: '#6b4423', k: '#3b2414', D: '#3d434c', S: '#7d8694', K: '#6e7781', b: '#8a5a2b', Y: '#e9b934', p: '#6e2382', P: '#d65bf0', d: '#a53cc0',
   O: '#1c1228', o: '#120a1a', v: '#5a3488', y: '#b8860b', g: '#2fbf5b', R: '#e0302f', r: '#a51f1f', c: '#a0703f', C: '#bfefff' };
 const PV_ICO = {};
+// v221: 16×16 eşya simgeleri — kodla çizilir (kendi tasarımımız), sonra otomatik dış çizgi + ışık/gölge
+const PV16 = (() => {
+  const hx = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const mix = (c, k) => { const [r, g, b] = hx(c), f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+  function canvas() {
+    const G = Array.from({ length: 16 }, () => new Array(16).fill(null)), F = Array.from({ length: 16 }, () => new Array(16).fill(0));
+    const P = (x, y, c, flat) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < 16 && y < 16) { G[y][x] = c; F[y][x] = flat ? 1 : 0; } };
+    const L = (x0, y0, x1, y1, c, flat) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) P(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, flat); };
+    const R = (x, y, w, h, c, flat) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x + i, y + j, c, flat); };
+    const C = (cx, cy, r, c, flat) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x - cx, y - cy) <= r) P(x, y, c, flat); };
+    const at = (x, y) => (x >= 0 && y >= 0 && x < 16 && y < 16 ? G[y][x] : null);
+    function done(outline) {                              // ışık sol üstten: kenar parlak, alt sağ koyu, dışa koyu çizgi
+      const O = G.map(r => r.slice());
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const c = G[y][x];
+        if (c) { if (F[y][x]) continue; const tl = !at(x - 1, y) || !at(x, y - 1), br = !at(x + 1, y) || !at(x, y + 1); if (tl && !br) O[y][x] = mix(c, 0.28); else if (br && !tl) O[y][x] = mix(c, -0.22); }
+        else if (outline !== false) { let n = null; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (at(x + dx, y + dy)) { n = at(x + dx, y + dy); break; } if (n) O[y][x] = mix(n, -0.62); }
+      }
+      return O;
+    }
+    return { P, L, R, C, G, done, at };
+  }
+  const T = { e: ['#7ff0e6', '#36c2b7', '#1b8079'], k: ['#6e6469', '#4a4246', '#2c2629'] };
+  const D = {};
+  D.kilic = (t = 'e') => { const q = canvas(), [a, b, c] = T[t];
+    for (let i = 0; i < 10; i++) { q.P(5 + i, 10 - i, i > 8 ? a : b); q.P(5 + i, 11 - i, i > 8 ? b : c); q.P(4 + i, 10 - i, a); }
+    q.L(2, 8, 7, 13, t === 'e' ? '#e0b43c' : '#7c5a8c'); q.P(4, 10, t === 'e' ? '#ff5a6a' : '#c08bff', 1);
+    q.L(1, 14, 3, 12, '#6b4423'); q.R(0, 14, 2, 2, t === 'e' ? '#e0b43c' : '#7c5a8c');
+    return q.done(); };
+  D.nkilic = () => D.kilic('k');
+  D.balta = (t = 'e') => { const q = canvas(), [a, b, c] = T[t];
+    q.L(1, 15, 10, 6, '#7a5230'); q.L(2, 15, 10, 7, '#5a3a1e');
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 10.5, y - 5.5); if (d <= 4.6 && x - y >= 3) q.P(x, y, d > 3.4 ? a : d > 2 ? b : c); }
+    q.R(7, 4, 2, 2, b); q.P(6, 4, c);
+    return q.done(); };
+  D.nbalta = () => D.balta('k');
+  D.gurz = () => { const q = canvas();
+    q.L(1, 15, 8, 8, '#3d434c'); q.L(2, 15, 9, 8, '#2b3038'); q.R(8, 7, 2, 2, '#d9a93a');
+    q.C(11.2, 4.8, 3.3, '#8d96a3'); q.C(10.6, 4.2, 1.4, '#c3cbd6');
+    for (const [x, y] of [[11, 0], [15, 5], [11, 9], [7, 4], [14, 1], [14, 8], [8, 1]]) q.P(x, y, '#d8dee6');
+    return q.done(); };
+  D.mizrak = () => { const q = canvas(), [a, b, c] = T.k;
+    q.L(0, 15, 10, 5, '#3a2a22'); q.R(9, 5, 2, 2, '#8a7f86');
+    const tip = [[11, 4, b], [12, 3, b], [13, 2, a], [14, 1, a], [15, 0, '#b9aeb4'], [10, 3, c], [11, 2, b], [12, 1, a], [12, 5, c], [13, 4, b], [14, 3, a], [11, 3, a], [12, 2, a], [13, 3, a]];
+    for (const [x, y, col] of tip) q.P(x, y, col);
+    return q.done(); };
+  D.yay = () => { const q = canvas(); const pts = [];
+    for (let i = 0; i <= 24; i++) { const an = -1.0 + 2.0 * i / 24, x = -4 + 13 * Math.cos(an), y = 7.5 + 8.2 * Math.sin(an); pts.push([x, y]); q.P(x, y, i > 9 && i < 15 ? '#4a2d16' : '#8a5a2b'); q.P(x - 1, y, i > 9 && i < 15 ? '#4a2d16' : '#a8733d'); }
+    q.L(pts[0][0] - 1, pts[0][1] + 1, pts[24][0] - 1, pts[24][1] - 1, '#ece6d6', 1);
+    return q.done(); };
+  D.arbalet = () => { const q = canvas();
+    q.R(7, 5, 2, 10, '#7a5230'); q.R(7, 13, 2, 2, '#5a3a1e');
+    for (let x = 1; x <= 14; x++) { const y = 3 + Math.round(Math.pow((x - 7.5) / 6.5, 2) * 3); q.P(x, y, '#6e4a2a'); q.P(x, y + 1, '#8a5a2b'); }
+    q.L(1, 7, 7, 10, '#ece6d6', 1); q.L(14, 7, 8, 10, '#ece6d6', 1); q.R(6, 11, 4, 1, '#9aa3ad');
+    return q.done(); };
+  D.ok = () => { const q = canvas();
+    q.L(3, 12, 12, 3, '#8a5a2b');
+    q.P(13, 2, '#c3cbd6'); q.P(14, 1, '#e6ecf2'); q.P(12, 2, '#9aa3ad'); q.P(13, 3, '#9aa3ad'); q.P(13, 1, '#c3cbd6'); q.P(14, 2, '#c3cbd6');
+    for (const [x, y] of [[1, 12], [2, 13], [3, 14], [0, 13], [2, 11], [4, 13], [1, 14]]) q.P(x, y, x + y === 13 ? '#d84a3a' : '#f3f3f3');
+    return q.done(); };
+  D.inci = () => { const q = canvas();
+    q.C(7.5, 7.5, 6.2, '#1f6e68'); q.C(7.5, 7.5, 4.8, '#2a9488');
+    for (let i = 0; i < 26; i++) { const an = i * 0.42, r = 0.6 + i * 0.16; q.P(7.5 + Math.cos(an) * r, 7.5 + Math.sin(an) * r, '#73e0d2', 1); }
+    q.P(5, 4, '#e8fffb', 1); q.P(4, 5, '#bff5ee', 1);
+    return q.done(); };
+  D.kalkan = () => { const q = canvas();
+    for (let y = 1; y < 15; y++) { const hw = y < 9 ? 6 : Math.max(1, 6 - (y - 8) * 1.1); for (let x = Math.round(7.5 - hw); x <= Math.round(7.5 + hw); x++) q.P(x, y, (x % 3 === 0) ? '#7a4f26' : '#9a6a38'); }
+    for (let y = 1; y < 15; y++) { const hw = y < 9 ? 6 : Math.max(1, 6 - (y - 8) * 1.1); q.P(7.5 - hw, y, '#8a939e'); q.P(7.5 + hw, y, '#6f7882'); }
+    q.R(2, 1, 12, 1, '#a9b1bb'); q.C(7.5, 6.5, 2.1, '#3d7bd9'); q.P(7, 5, '#a8c8ff', 1);
+    return q.done(); };
+  D.kristal = () => { const q = canvas();
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.abs(x - 7.5) / 5.5 + Math.abs(y - 7.5) / 7.5; if (d <= 1) q.P(x, y, d > 0.75 ? '#9b3cc4' : d > 0.45 ? '#d96cf5' : '#ffc9ff'); }
+    q.L(7, 2, 7, 13, '#fff0ff', 1); q.L(4, 7, 11, 7, '#f6b2ff', 1); q.P(2, 2, '#ffffff', 1); q.P(13, 12, '#ffd9ff', 1);
+    return q.done(); };
+  D.obsidyen = () => { const q = canvas();
+    for (let y = 1; y < 15; y++) for (let x = 1; x < 15; x++) { const r = (Math.sin(x * 12.9 + y * 78.2) * 43758.5) % 1, v = Math.abs(r); q.P(x, y, v > 0.86 ? '#6a3fa0' : v > 0.6 ? '#2a1a40' : v > 0.3 ? '#1b1129' : '#140c1f', 1); }
+    return q.done(); };
+  D.tilsim = () => { const q = canvas();
+    for (let i = 0; i < 16; i++) { const an = Math.PI + i / 15 * Math.PI, x = 7.5 + Math.cos(an) * 3, y = 3.2 + Math.sin(an) * 3; q.P(x, y, '#c9a227'); }
+    q.C(7.5, 9.5, 5.2, '#e3b52f'); q.C(7.5, 9.5, 3.6, '#f6d566'); q.C(7.5, 9.5, 2.1, '#22a855'); q.P(6.5, 8.5, '#9df5bd', 1);
+    for (const [x, y] of [[7, 3], [8, 3], [2, 9], [13, 10], [7, 15]]) q.P(x, y, '#ffe9a0');
+    return q.done(); };
+  D.elma = () => { const q = canvas();
+    q.C(5.6, 9, 4.6, '#e6b325'); q.C(9.6, 9, 4.6, '#e6b325'); q.C(6.5, 8, 2, '#ffe680');
+    q.L(8, 2, 8, 5, '#6b4423'); q.R(9, 2, 3, 2, '#3fae4a'); q.P(4, 7, '#fff6c8', 1);
+    return q.done(); };
+  D.iksir = () => { const q = canvas();
+    q.C(7.5, 10, 5, '#d8eef6'); q.C(7.5, 10.4, 4.1, '#e2365c'); q.C(6, 9, 1.2, '#ff9ab3');
+    q.R(6, 2, 4, 4, '#d8eef6'); q.R(6, 1, 4, 2, '#a0703f'); q.P(5, 8, '#ffffff', 1);
+    return q.done(); };
+  D.ruzgar = () => { const q = canvas();
+    for (let i = 0; i < 70; i++) { const an = i * 0.24, r = 0.4 + i * 0.09; q.P(7.5 + Math.cos(an) * r, 7.5 + Math.sin(an) * r * 0.8, i % 9 < 6 ? '#dff7ff' : '#9ad7f0'); }
+    q.R(7, 7, 2, 2, '#ffffff');
+    return q.done(false); };
+  // zırh (t: e elmas · k kara)
+  D.z_kask = t => { const q = canvas(), [a, b, c] = T[t];
+    for (let y = 2; y < 12; y++) for (let x = 1; x < 15; x++) { const dome = Math.hypot((x - 7.5) / 6.5, (y - 7.5) / 5.5) <= 1, open = y >= 7 && x >= 4 && x <= 11; if (dome && !open) q.P(x, y, y < 4 ? a : b); }
+    q.R(4, 5, 8, 1, c); q.R(7, 2, 2, 5, a);
+    return q.done(); };
+  D.z_gogus = t => { const q = canvas(), [a, b, c] = T[t];
+    q.R(1, 2, 4, 4, b); q.R(11, 2, 4, 4, b); q.R(3, 3, 10, 11, b); q.R(4, 4, 8, 3, a);
+    for (let i = 0; i < 3; i++) { q.P(6 + i, 2 + i, null); q.P(9 - i, 2 + i, null); } q.R(7, 2, 2, 4, null);
+    q.R(3, 11, 10, 1, c); q.R(7, 11, 2, 1, '#e0b43c', 1);
+    return q.done(); };
+  D.z_bacak = t => { const q = canvas(), [a, b, c] = T[t];
+    q.R(3, 1, 10, 3, b); q.R(3, 1, 10, 1, c); q.R(3, 4, 4, 11, b); q.R(9, 4, 4, 11, b); q.R(4, 4, 1, 9, a); q.R(10, 4, 1, 9, a);
+    return q.done(); };
+  D.z_bot = t => { const q = canvas(), [a, b, c] = T[t];
+    for (const s of [0, 1]) { const x0 = s ? 9 : 1; q.R(x0 + (s ? 0 : 2), 4, 4, 8, b); q.R(s ? x0 : x0, 10, 6, 3, b); q.R(x0 + (s ? 0 : 2), 4, 4, 1, a); q.R(s ? x0 : x0, 12, 6, 1, c); }
+    return q.done(); };
+  return { D };
+})();
 function pvIcon(id) {
   if (PV_ICO[id]) return PV_ICO[id];
+  { const zm2 = /^(z_\w+)_(e|k)$/.exec(id), f = PV16.D[zm2 ? zm2[1] : id];
+    if (f) { const G = f(zm2 ? zm2[2] : undefined), cv = document.createElement('canvas'); cv.width = cv.height = 16; const g = cv.getContext('2d');
+      G.forEach((r, y) => r.forEach((c, x) => { if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } })); return (PV_ICO[id] = cv); } }
   const zm = /^(z_\w+)_(e|k)$/.exec(id), zp = zm ? PV_ZPAL[zm[2]] : null, rows = PV_PIX[zm ? zm[1] : id]; if (!rows) return null;
   const cv = document.createElement('canvas'); cv.width = 12; cv.height = 12; const g = cv.getContext('2d');
   rows.forEach((r, y) => { for (let x = 0; x < 12; x++) { const ch = r[x]; if (ch && ch !== '.') { g.fillStyle = zp && zp[ch] ? zp[ch] : id === 'iksir' && ch === 'G' ? 'rgba(220,240,250,.85)' : id === 'kalkan' && ch === 'Y' ? '#3d7bd9' : PV_PAL[ch] || '#f0f'; g.fillRect(x, y, 1, 1); } } });
