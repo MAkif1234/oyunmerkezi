@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v217</title>
+<title>Oyun Merkezi v218</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v217';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v218';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -3596,13 +3596,13 @@ window.addEventListener('keydown', e => {                   // v135: şehir tuş
     }
     if (e.pointerType === 'mouse' && e.button === 0 && C.d3 && mode !== 'phone') {   // v137: tıkla → fareyle etrafa bak (Esc bırakır)
       e.stopImmediatePropagation(); e.preventDefault();
-      if (!cyLocked()) { const cv = $('ccv'); try { const pr = cv.requestPointerLock && cv.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (x2) {} }
+      if (!cyLocked()) mlLock($('ccv'));   /* v218: ham fare + sıçrama süzgeci */
       return;
     }
     if (CY.foot) CY.joy = { on: true, sx: x, sy: y, x, y, id: e.pointerId, ca: CY.joy && CY.joy.ca };
   }, true);
   document.addEventListener('mousemove', e => {
-    if (!CY.on || !cyLocked()) return; const dx = e.movementX || 0, dy = e.movementY || 0, k = 0.0024;
+    if (!CY.on || !cyLocked()) return; const [dx, dy] = mlDelta(e), k = 0.0024;
     if (CY.foot) CY.foot.a += dx * k; else CY.look.yaw = clamp(CY.look.yaw + dx * k, -2.8, 2.8);
     const hl = !CY.foot && !CY.inside && cyVeh().fly; CY.look.pitch = clamp(CY.look.pitch - dy * k, hl ? -1.55 : -0.85, hl ? 1.2 : 0.85);   /* v176: helikopterde tam aşağı bakılır */ CY.look.t = performance.now();
   });
@@ -14182,7 +14182,23 @@ function pvInvToggle(v) {
   else if (!on && !isPhone()) pvLockReq();
   tone(on ? 420 : 340, 0.05, { type: 'triangle', vol: 0.05 });
 }
-function pvLockReq() { const st = $('dStage'); if (!st || !st.requestPointerLock || document.pointerLockElement === st) return; try { const r = st.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+// v218: fareyle bakarken ani "tak" dönmeleri — Windows/Chrome'da kilitli farede bazen tek bir hareket olayı çok büyük gelir.
+// Ham fare hareketi istenir (destek yoksa normal kilit) ve bu sıçramalar atılır.
+function mlLock(el) {
+  if (!el || !el.requestPointerLock) return;
+  const plain = () => { try { const r2 = el.requestPointerLock(); if (r2 && r2.catch) r2.catch(() => {}); } catch (e) {} };
+  let r; try { r = el.requestPointerLock({ unadjustedMovement: true }); } catch (e) { plain(); return; }
+  if (r && r.catch) r.catch(e => { if (e && e.name === 'NotSupportedError' && !document.pointerLockElement) plain(); });
+}
+const ML = { avg: 6, t: 0, bad: 0 };
+document.addEventListener('pointerlockchange', () => { ML.t = performance.now(); ML.avg = 6; ML.bad = 0; });
+function mlDelta(e) {                                   // güvenli fare hareketi: [dx, dy] ya da sıçramaysa [0, 0]
+  const dx = e.movementX || 0, dy = e.movementY || 0, m = Math.max(Math.abs(dx), Math.abs(dy));
+  if (performance.now() - ML.t < 80) return [0, 0];     // kilit yeni açıldı: ilk olaylar sıçrayabilir
+  if (m > 80 && m > ML.avg * 10 && ML.bad < 2) { ML.bad++; return [0, 0]; }
+  ML.bad = 0; ML.avg = ML.avg * 0.8 + Math.max(2, m) * 0.2; return [dx, dy];
+}
+function pvLockReq() { const st = $('dStage'); if (!st || !st.requestPointerLock || document.pointerLockElement === st) return; mlLock(st); }
 function pvInvClick(s) {
   const p = PV.me; if (!p || s < 0) return;
   const it = pvSlot(p, s);
@@ -14639,7 +14655,7 @@ DGM.pvp = {
       PV.mouse = { x, y };
       if (PV.inv) { const r = pvInvHit(x, y); PV.hov = r.s != null ? r.s : -1; return; }
       if (PV.lock) {
-        const me = PV.me, k = 0.0025 * pvSens; me.yaw -= (e.movementX || 0) * k; me.pt = clamp(me.pt - (e.movementY || 0) * k, -1.55, 1.55);
+        const me = PV.me, k = 0.0025 * pvSens, [mx, my] = mlDelta(e); me.yaw -= mx * k; me.pt = clamp(me.pt - my * k, -1.55, 1.55);
         if (e.button === 0 && (e.buttons & 1)) PV.atkQ = true;
         if (e.button === 2 || e.button === -1) PV.useM = !!(e.buttons & 2);
       }
