@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v223</title>
+<title>Oyun Merkezi v224</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v223';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v224';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -19296,7 +19296,7 @@ function cyFootStep(dt, inp) {
         if (gH < 0.5) { f.h = 0; const s = cySolve(f.x, f.y, 0.45); if (s) { f.x = s[0]; f.y = s[1]; } } } }
     const c = C.car, d = Math.hypot(f.x - c.x, f.y - c.y); if (d < 2.6 && d > 1e-4 && f.h < 3) { f.x = c.x + (f.x - c.x) / d * 2.6; f.y = c.y + (f.y - c.y) / d * 2.6; } f.wk = (f.wk + f.v * dt * 2.6) % TAU; return; }
   if (CY.inside) { [f.x, f.y] = cyRoomSolve(f.x, f.y, 0.35); cyStairStep(f, ox, oy); f.wk = (f.wk + f.v * dt * 2.6) % TAU;
-    const I = CY.inside, R0 = I.room; if ((I.kind === 'avm' || CY_ADOOR[I.kind]) && !I.parent && !(R0.fl | 0) && vy > 0.2 && f.y > R0.D - 0.6 && Math.abs(f.x - R0.W / 2) < 1.6) cyExit();   /* v165: açık kapıdan yürüyerek çık */
+    const I = CY.inside, R0 = I.room; if ((I.kind === 'avm' || CY_ADOOR[I.kind]) && !(R0.fl | 0) && vy > 0.2 && f.y > R0.D - 0.6 && Math.abs(f.x - R0.W / 2) < 1.6) cyExit();   /* v165: açık kapıdan yürüyerek çık */
     return; }
   const s = cySolve(f.x, f.y, 0.45); if (s) { f.x = s[0]; f.y = s[1]; }
   { const sh = cyStepH(f.x, f.y); if (sh || f.h) f.h = sh; }   // v216: müze basamaklarına çık
@@ -20186,7 +20186,14 @@ function cy3Room(g, w, h) {
     M3.d('box', (W / 2 + 0.6 + g0) / 2, 1.5, D + 0.05, g0 - W / 2 - 0.6, 3, 0.1, wallC); M3.d('box', (g1 + W) / 2, 1.5, D + 0.05, W - g1, 3, 0.1, wallC); M3.d('box', p[0], 2.8, D + 0.05, 5.2, 0.4, 0.1, '#f1c40f');
     M3.d('box', p[0], 1.55, D + 3.6, 5.2, 0.12, 7.6, '#5b6168', 0, -0.4); M3.d('box', p[0], 2.1, D + 3.6, 5.2, 4.4, 7.4, '#3b4046', 0, 0, 0, 0); for (const sx of [g0, g1]) M3.d('box', sx, 1.6, D + 3.4, 0.2, 3.2, 7.2, '#9aa1a8'); }
   if (sF) { M3.d('box', (W / 2 - 0.6) / 2, 1.5, D + 0.05, W / 2 - 0.6, 3, 0.1, wallC); if (!R0.avmp) M3.d('box', W - (W / 2 - 0.6) / 2, 1.5, D + 0.05, W / 2 - 0.6, 3, 0.1, wallC); M3.d('box', W / 2, 2.6, D + 0.05, 1.2, 0.8, 0.1, wallC); }
-  if (sF) { M3.d('box', W / 2, 1.05, D + 0.02, 1.1, 2.1, 0.05, '#5a3a1a'); M3.d('sph', W / 2 + 0.38, 1.0, D - 0.02, 0.08, 0.08, 0.08, '#e8c15a'); }
+  const AD = I.kind === 'avm' || I.kind === 'gokdelen' || !!CY_ADOOR[I.kind];   // v224: ev dışındaki binalarda tahta kapı yok, otomatik cam kapı
+  if (sF && AD && (R0.fl | 0)) M3.d('box', W / 2, 1.1, D + 0.05, 1.2, 2.2, 0.1, wallC);   // üst katlarda kapı yok (asansör / merdiven)
+  else if (sF && AD) { const f = CY.foot, nr = f && Math.hypot(f.x - W / 2, f.y - D) < 2.4, now = performance.now(), dt = Math.min(0.1, Math.max(0, now - (CY.adInT || now)) / 1000); CY.adInT = now; const o0 = CY.adIn || 0; CY.adIn = clamp(o0 + (nr ? 1 : -1) * dt * 2.6, 0, 1); if (!o0 && CY.adIn > 0) tone(300, 0.14, { type: 'triangle', vol: 0.025, to: 200 });
+    const e = CY.adIn * CY.adIn * (3 - 2 * CY.adIn), gz = D - 0.06;
+    M3.d('box', W / 2, 1.1, D + 0.12, 1.2, 2.2, 0.02, night ? '#26314a' : '#cfe6f7', 0, 0, 0, 0.5);   // dışarısı (aydınlık)
+    for (const sd of [-1, 1]) { M3.d('box', W / 2 + sd * 0.66, 1.1, gz, 0.12, 2.2, 0.14, '#2d3436'); const px = W / 2 + sd * (0.3 + e * 0.55); M3.d('box', px, 1.08, gz - 0.02, 0.58, 2.12, 0.04, 'rgba(200,235,255,.5)', 0, 0, 0, 0.2); M3.d('box', px, 0.05, gz - 0.02, 0.58, 0.08, 0.06, '#636e72'); M3.d('box', px - sd * 0.24, 1.05, gz - 0.06, 0.04, 0.7, 0.04, '#b2bec3'); }
+    M3.d('box', W / 2, 2.22, gz, 1.5, 0.12, 0.16, '#2d3436'); M3.d('box', W / 2, 2.22, gz - 0.09, 0.26, 0.07, 0.02, e > 0.5 ? '#2ecc71' : '#e74c3c', 0, 0, 0, 1); }
+  else if (sF) { M3.d('box', W / 2, 1.05, D + 0.02, 1.1, 2.1, 0.05, '#5a3a1a'); M3.d('sph', W / 2 + 0.38, 1.0, D - 0.02, 0.08, 0.08, 0.08, '#e8c15a'); }
   if (!sF) { M3.d('box', W / 2, 0.15, D + 2, W + 6, 0.3, 4, '#8a6d48'); }
   if (R0.shop) { for (let x = 2; x < W; x += 4) for (let z = 2; z < D; z += 4) M3.d('box', x, 2.98, z, 1.6, 0.06, 0.4, '#fffbe6', 0, 0, 0, 1); } else M3.d('sph', W / 2, 2.92, D / 2, 0.5, 0.22, 0.5, '#fff3c4', 0, 0, 0, 1);
   CY.eyeR = eye; if (R0.gok) cyGokView3(R0, performance.now()); if (R0.shop) cyShop3(R0); else if (R0.hv) cyHvIn3(R0); else if (R0.muze) cyMuzeIn3(R0); else if (R0.hosp) cyHosp3(R0); else if (R0.avm || R0.avmp) cyAvmIn3(R0); else cyRoomFurn3(R0, k);
