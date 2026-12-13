@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Oyun Merkezi v219</title>
+<title>Oyun Merkezi v220</title>
 <style>
 :root{
   --bg1:#241a52; --bg2:#0e0a22; --card:#2b2160; --card2:#3a2d7c; --text:#f6f3ff; --muted:#b8aee6;
@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v219';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v220';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -3596,7 +3596,7 @@ window.addEventListener('keydown', e => {                   // v135: şehir tuş
     }
     if (e.pointerType === 'mouse' && e.button === 0 && C.d3 && mode !== 'phone') {   // v137: tıkla → fareyle etrafa bak (Esc bırakır)
       e.stopImmediatePropagation(); e.preventDefault();
-      if (!cyLocked()) mlLock($('ccv'));   /* v219: ham fare + sıçrama süzgeci */
+      if (!cyLocked()) mlLock($('ccv'));   /* v220: ham fare + sıçrama süzgeci */
       return;
     }
     if (CY.foot) CY.joy = { on: true, sx: x, sy: y, x, y, id: e.pointerId, ca: CY.joy && CY.joy.ca };
@@ -13657,7 +13657,9 @@ Object.assign(GAME_NAMES, { satranc: T("♟️ Satranç"), reversi: T("⚪ Rever
 // şifa elması / iksiri, rüzgâr küresi. Görünüm (modeller, renkler, simgeler) bu oyuna özeldir.
 // F5: görüş açısı (göz · arkadan · önden) · F3+B: vuruş kutuları · 1-9: eşya yuvaları · F: 2. el · E: envanter
 // Tuşlar oyunun menüsündeki "⌨️ Tuş atamaları"ndan değiştirilir (ör. 3. yuva → Q).
-const PV_A = 10, PV_N = 21, PV_YH = 14, PV_HW = 0.3, PV_EYE = 1.62, PV_WIN = 3, PV_GRAV = 32, PV_REACH = 3, PV_PLACE = 4.5;
+const PV_A = 50, PV_N = 101;   /* v220: arena 100×100 (eskiden 21×21) */
+const PV_SP = 14;   // doğma noktası: ortadan uzaklık
+const PV_YH = 14, PV_HW = 0.3, PV_EYE = 1.62, PV_WIN = 3, PV_GRAV = 32, PV_REACH = 3, PV_PLACE = 4.5;
 const PV_IT = {
   kilic:    { nm: "Elmas Kılıç", dmg: 7, spd: 1.6 },
   nkilic:   { nm: "Kara Kılıç", dmg: 8, spd: 1.6 },
@@ -13750,7 +13752,7 @@ function pvNew(side, kit) {
   const K = PV_KITS[kit] || PV_KITS.kilic, inv = new Array(36).fill(null);
   K.hot.forEach((s, i) => { if (s) inv[i] = { id: s[0], n: s[1] || 1 }; });
   K.inv.forEach((s, i) => { inv[9 + i] = { id: s[0], n: s[1] || 1 }; });
-  return { side, kit, x: 0, y: 0, z: side ? 7 : -7, vx: 0, vy: 0, vz: 0, yaw: side ? Math.PI : 0, pt: 0, og: true, hp: 20, ab: 0, inv, off: K.off ? { id: K.off, n: 1 } : null, sel: 0,
+  return { side, kit, x: 0, y: 0, z: side ? PV_SP : -PV_SP, vx: 0, vy: 0, vz: 0, yaw: side ? Math.PI : 0, pt: 0, og: true, hp: 20, ab: 0, inv, off: K.off ? { id: K.off, n: 1 } : null, sel: 0,
     cdT: 1, sw: 0, swA: 0, useA: null, useT: 0, useCd: 0, eat: 0, eatS: 0, bk: false, shCd: 0, iT: 0, lastD: 0, hurt: 0, ht: 0, pp: 0, fall: 0, sp: false, sn: false,
     reg: 0, regT: 0, regI: 1, calm: 0, natT: 0, wk: 0, wa: 0, dead: false, cbL: inv.some(x => x && x.id === 'arbalet') };   // v219: arbalet dolu başlar
 }
@@ -14103,7 +14105,7 @@ function pvBot(b, t, dt) {
     if (B.keep) B.keep = false; else if (held !== mainW && slotOf(mainW) >= 0) pvSel(b, slotOf(mainW));
     // dövüş: yaklaş, yanlara kay, kritik için zıpla, kalkanla koru
     B.dT -= dt; if (B.dT <= 0) { B.dT = 0.8 + Math.random() * 1.8; if (Math.random() < 0.55) B.dir = -B.dir; }
-    if ((Math.abs(b.x) > 8.6 || Math.abs(b.z) > 8.6) && b.blkd) B.dir = -B.dir;
+    if ((Math.abs(b.x) > PV_A - 1.4 || Math.abs(b.z) > PV_A - 1.4) && b.blkd) B.dir = -B.dir;
     const rch = (PV_IT[pvHeld(b)] || {}).reach || PV_REACH;
     inp.f = dist > rch - 0.3 ? 1 : dist < rch - 1.3 ? -0.5 : 0.15; inp.s = dist < 5 ? B.dir * (df === 1 ? 0.4 : 0.8) : 0; inp.sp = dist > 2.3;
     if (b.blkd && b.og && inp.f > 0) inp.j = true;
@@ -14131,7 +14133,7 @@ function pvOnS(m) {
   const o = PV.fo, now = nowS(), st = +m.st; if (!isFinite(st) || ![m.x, m.y, m.z, m.yw, m.pt].every(v => isFinite(+v))) return;
   if (o.off == null || now - st < o.off) o.off = now - st;
   const b = o.buf || (o.buf = []); if (b.length && st <= b[b.length - 1].st) return;
-  b.push({ st, x: clamp(+m.x, -11, 11), y: clamp(+m.y, -1, 40), z: clamp(+m.z, -11, 11), yw: +m.yw, pt: clamp(+m.pt, -1.6, 1.6) }); if (b.length > 40) b.shift();
+  b.push({ st, x: clamp(+m.x, -PV_A - 1, PV_A + 1), y: clamp(+m.y, -1, 40), z: clamp(+m.z, -PV_A - 1, PV_A + 1), yw: +m.yw, pt: clamp(+m.pt, -1.6, 1.6) }); if (b.length > 40) b.shift();
   if (m.r !== PV.r) return;
   o.hp = clamp(+m.hp || 0, 0, 20); o.ab = clamp(+m.ab || 0, 0, 20); o.hid = PV_IT[m.it] ? m.it : null; o.oid = PV_IT[m.of] ? m.of : null; o.bk = !!m.bk; o.sn = !!m.sn; if (m.ua === 2 && o.useA !== 'a') o.useT = 0; o.useA = m.ea ? 'e' : m.ua === 2 ? 'a' : m.ua ? 'y' : null; o.cbL = !!m.cb;
   if ((m.sw | 0) > (o.swN | 0)) o.swA = 1; o.swN = m.sw | 0;
@@ -14161,9 +14163,9 @@ function pvOnE(m) {
     const bl = pvBlocks(me, hit.ax, hit.az); if (!bl) pvHitFx(me, hit.crit, hit.sm, 0); pvHurt(me, hit);
   } else if (m.e === 'b') pvPlace(m.c | 0);
   else if (m.e === 'c') pvCrPlace(m.c | 0, m.id);
-  else if (m.e === 'x') { const c = PV.cr.find(q => q.id === m.id) || { id: m.id, x: clamp(n(m.x), -11, 11), y: clamp(n(m.y), 0, PV_YH), z: clamp(n(m.z), -11, 11) }; pvCrystalBoom(c, false); }
+  else if (m.e === 'x') { const c = PV.cr.find(q => q.id === m.id) || { id: m.id, x: clamp(n(m.x), -PV_A - 1, PV_A + 1), y: clamp(n(m.y), 0, PV_YH), z: clamp(n(m.z), -PV_A - 1, PV_A + 1) }; pvCrystalBoom(c, false); }
   else if (m.e === 'w') PV.pj.push({ id: m.id, k: m.k === 'o' || m.k === 'i' ? m.k : 'r', g: m.k === 'o' ? 20 : m.k === 'i' ? 12 : 0, x: n(m.x), y: n(m.y), z: n(m.z), vx: clamp(n(m.vx), -30, 30), vy: clamp(n(m.vy), -30, 30), vz: clamp(n(m.vz), -30, 30), t: 0, own: fo, mine: false });
-  else if (m.e === 'wb') { PV.pj = PV.pj.filter(q => q.id !== m.id || q.mine); pvWindBurst(clamp(n(m.x), -11, 11), clamp(n(m.y), -1, 40), clamp(n(m.z), -11, 11), false); }
+  else if (m.e === 'wb') { PV.pj = PV.pj.filter(q => q.id !== m.id || q.mine); pvWindBurst(clamp(n(m.x), -PV_A - 1, PV_A + 1), clamp(n(m.y), -1, 40), clamp(n(m.z), -PV_A - 1, PV_A + 1), false); }
   else if (m.e === 'd') { if (!fo.dead) { fo.dead = true; pvDeathFx(fo); } pvRoundEnd(0); }
 }
 
@@ -14268,13 +14270,16 @@ function pvDrawItem2(g, it, x, y, s, cd) {               // yuvadaki eşya simge
 
 /* --- 3D sahne --- */
 const pvRnd = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };
+const pvFarC = (i, k) => { const x = pvCx(i), z = pvCx(k); return Math.hypot(x, z) > 9 && Math.abs(Math.abs(z) - PV_SP) > 1.5; };
+const pvFarB = (i, k) => pvFarC(i, k) && pvFarC(Math.min(i + 1, PV_N - 1), k) && pvFarC(i, Math.min(k + 1, PV_N - 1)) && pvFarC(Math.min(i + 1, PV_N - 1), Math.min(k + 1, PV_N - 1));
 function pvBuild() {
   if (M3.has('pv_lt')) return;
   const F = [[], [], []], W = [[], [], []], RG = [], PD = [[], []], GR = [], TR = [], LV = [[], []], HL = [[], []], LT = [], TOP = [];
   for (let i = 0; i < PV_N; i++) for (let k = 0; k < PV_N; k++) {
     const x = pvCx(i), z = pvCx(k), r = Math.hypot(x, z), b = ['box', x, -0.5, z, 1, 1, 1];
-    if (Math.abs(x) <= 1 && Math.abs(Math.abs(z) - 7) <= 1) PD[z < 0 ? 0 : 1].push(b);
-    else if (Math.abs(r - 3.6) < 0.55 || (x === 0 && z === 0)) RG.push(b);
+    if (pvFarB(i - i % 2, k - k % 2)) { if (i % 2 === 0 && k % 2 === 0) { const w = i + 1 < PV_N ? 2 : 1, d = k + 1 < PV_N ? 2 : 1; F[Math.floor(pvRnd(i, k) * 3)].push(['box', x + (w - 1) / 2, -0.5, z + (d - 1) / 2, w, 1, d]); } continue; }   // uzak zemin 2×2 karo
+    if (Math.abs(x) <= 1 && Math.abs(Math.abs(z) - PV_SP) <= 1) PD[z < 0 ? 0 : 1].push(b);
+    else if (Math.abs(r - 5.6) < 0.55 || (x === 0 && z === 0)) RG.push(b);
     else F[Math.floor(pvRnd(i, k) * 3)].push(b);
   }
   for (let i = -1; i <= PV_N; i++) for (let k = -1; k <= PV_N; k++) {
@@ -14282,14 +14287,14 @@ function pvBuild() {
     for (let y = 0; y < 5; y++) W[Math.floor(pvRnd(i * 7 + y, k * 3 - y) * 3)].push(['box', pvCx(i), y + 0.5, pvCx(k), 1, 1, 1]);
     if ((i + k) % 2 === 0) TOP.push(['box', pvCx(i), 5.5, pvCx(k), 1, 1, 1]);
   }
-  for (let n = -8; n <= 8; n += 4) for (const [ax, az, sx, sz] of [[n, -PV_A - 0.75, 0.4, 0.5], [n, PV_A + 0.75, 0.4, 0.5], [-PV_A - 0.75, n, 0.5, 0.4], [PV_A + 0.75, n, 0.5, 0.4]]) LT.push(['box', ax, 3.5, az, sx, 0.4, sz]);
+  for (let n = -PV_A + 2; n <= PV_A - 2; n += 4) for (const [ax, az, sx, sz] of [[n, -PV_A - 0.75, 0.4, 0.5], [n, PV_A + 0.75, 0.4, 0.5], [-PV_A - 0.75, n, 0.5, 0.4], [PV_A + 0.75, n, 0.5, 0.4]]) LT.push(['box', ax, 3.5, az, sx, 0.4, sz]);
   GR.push(['box', 0, -0.53, 0, 320, 1, 320]);
-  for (let n = 0; n < 26; n++) {
-    const a = n / 26 * TAU + pvRnd(n, 1) * 0.3, rr = 15 + pvRnd(n, 2) * 18, x = Math.round(Math.cos(a) * rr), z = Math.round(Math.sin(a) * rr), h = 4 + Math.floor(pvRnd(n, 3) * 3), L = LV[n % 2];
+  for (let n = 0; n < 60; n++) {
+    const a = n / 60 * TAU + pvRnd(n, 1) * 0.3, rr = (PV_A + 5 + pvRnd(n, 2) * 18) / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), x = Math.round(Math.cos(a) * rr), z = Math.round(Math.sin(a) * rr), h = 4 + Math.floor(pvRnd(n, 3) * 3), L = LV[n % 2];
     TR.push(['box', x, h / 2, z, 1, h, 1]);
     L.push(['box', x, h + 0.5, z, 5, 2, 5]); L.push(['box', x, h + 2, z, 3, 1, 3]); L.push(['box', x, h - 0.5, z, 3, 1, 3]);
   }
-  for (let n = 0; n < 40; n++) { const a = n / 40 * TAU, rr = 70 + pvRnd(n, 5) * 25, hh = 6 + pvRnd(n, 6) * 16, x = Math.cos(a) * rr, z = Math.sin(a) * rr, s = 14 + pvRnd(n, 7) * 10;
+  for (let n = 0; n < 40; n++) { const a = n / 40 * TAU, rr = PV_A + 35 + pvRnd(n, 5) * 25, hh = 6 + pvRnd(n, 6) * 16, x = Math.cos(a) * rr, z = Math.sin(a) * rr, s = 14 + pvRnd(n, 7) * 10;
     HL[n % 2].push(['box', x, hh / 2, z, s, hh, s, a]); HL[(n + 1) % 2].push(['box', x, hh + 1.5, z, s * 0.6, 3, s * 0.6, a]); }
   F.forEach((l, i) => M3.merge('pv_f' + i, l)); W.forEach((l, i) => M3.merge('pv_w' + i, l)); PD.forEach((l, i) => M3.merge('pv_pd' + i, l));
   LV.forEach((l, i) => M3.merge('pv_lv' + i, l)); HL.forEach((l, i) => M3.merge('pv_hl' + i, l));
@@ -14603,7 +14608,7 @@ DGM.pvp = {
     else if (PV.cam) { const s = PV.cam === 1 ? -1 : 1, dir = [L[0] * s, L[1] * s, L[2] * s], hh = pvRay(E, dir, 4), dd = hh ? Math.max(0.3, hh.t - 0.25) : 4; eye = [E[0] + dir[0] * dd, E[1] + dir[1] * dd, E[2] + dir[2] * dd]; at = E; }
     if (PV.shake > 0) { const s = PV.shake * 0.12; eye = eye.map(v => v + (Math.random() - 0.5) * s); }
     const as = w / h, fw = (as < 1 ? 1.35 : 1.2) + (me.sp ? 0.09 : 0); PV.fov += (fw - PV.fov) * 0.15;
-    M3.begin(w, h, Math.min(D.view.dpr, 1.5), M3.rq([0, 0, 0], 17, { eye, at, fov: PV.fov, sky: '#86b9ec', hemi: '#a9c4de', fog: [45, 160], ld: [0.45, 0.85, 0.3], amb: 0.5, near: 0.05, far: 320 }));
+    M3.begin(w, h, Math.min(D.view.dpr, 1.5), M3.rq([clamp(me.x, -PV_A, PV_A), 0, clamp(me.z, -PV_A, PV_A)], 26, { eye, at, fov: PV.fov, sky: '#86b9ec', hemi: '#a9c4de', fog: [70, 230], ld: [0.45, 0.85, 0.3], amb: 0.5, near: 0.05, far: 320 }));
     const fp = PV.cam === 0 && !me.dead;
     pvWorld(me, fo, fp);
     if (fp) pvFirst(me, E);
