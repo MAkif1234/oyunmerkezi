@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v229';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v230';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -13901,6 +13901,17 @@ function pvSwing(p) {
   pvHitFx(foe, crit, smash, bl);
   if (D.mode === 'net' && foe === PV.fo) pvSendE({ e: 'h', h: hit }); else pvHurt(foe, hit);
 }
+function pvStab(p) {                                     // v230: sağ tıkla uzatılmış mızrak rakibe değince saplanır (koşarak gelirsen daha çok vurur)
+  if (!p.spx || p.dead || p.gl || (p.stCd || 0) > 0 || PV.ph !== 'fight' || D.state !== 'play') return;
+  const foe = p === PV.me ? PV.fo : PV.me; if (!foe || foe.dead) return;
+  const a = pvAim(p, foe, PV_IT.mizrak.reach + 2.5); if (a.kind !== 'p') return;
+  const dx = foe.x - p.x, dz = foe.z - p.z, l = Math.hypot(dx, dz) || 1, rv = (p.vx * dx + p.vz * dz) / l - ((foe.vx || 0) * dx + (foe.vz || 0) * dz) / l;
+  const io = p.inv && p.inv[p.sel], dmg = Math.min(16, 5 + Math.max(0, rv) * 1.1 + (p.og ? 0 : 1)), kb = 3 + Math.min(4, Math.max(0, rv) * 0.4);
+  p.stCd = 0.75; p.sw++; p.swA = 1;
+  const hit = { dmg: +dmg.toFixed(2), kx: +(dx / l * kb).toFixed(2), kz: +(dz / l * kb).toFixed(2), ky: 4, crit: 0, axe: 0, sm: 0, br: pvEn(io, 'delme'), ax: +p.x.toFixed(2), az: +p.z.toFixed(2) };
+  pvHitFx(foe, rv > 4, 0, pvBlocks(foe, p.x, p.z) ? 1 : 0);
+  if (D.mode === 'net' && foe === PV.fo) pvSendE({ e: 'h', h: hit }); else pvHurt(foe, hit);
+}
 function pvFree(i, j, k) {                               // bu hücreye blok/kristal konabilir mi
   if (i < 0 || k < 0 || i >= PV_N || k >= PV_N || j < 0 || j >= PV_YH || PV.B[pvIdx(i, j, k)]) return false;
   if (PV.cr.some(c => c.i === i && c.k === k && (c.j === j || c.j === j - 1))) return false;
@@ -13952,7 +13963,7 @@ function pvAct(p, dt, inp) {
   if (inp.atk) pvSwing(p);
   const main = p.inv[p.sel], use = id => id === 'kalkan' || id === 'elma' || id === 'iksir' || id === 'obsidyen' || id === 'kristal' || id === 'ruzgar' || id === 'yay' || id === 'arbalet' || id === 'inci' || id === 'elitra' || id === 'gogusluk' || id === 'fisek';
   const hand = main && use(main.id) ? 'm' : p.off && use(p.off.id) ? 'o' : null, it = hand === 'm' ? main : hand === 'o' ? p.off : null, id = it && it.id;
-  p.bk = false; p.spx = !!(inp.use && main && main.id === 'mizrak' && !p.dead);   // v229: sağ tık basılıyken mızrak uzar
+  p.bk = false; p.spx = !!(inp.use && main && main.id === 'mizrak' && !p.dead); pvStab(p);   // v229: sağ tık basılıyken mızrak uzar
   if (p.useA === 'y' && (!inp.use || id !== 'yay')) { if (id === 'yay' && !p.dead) pvShoot(p, PV_IT.yay, p.useT); p.useA = null; p.useT = 0; }
   if (p.useA === 'a' && id !== 'arbalet') { p.useA = null; p.useT = 0; }
   if (id === 'arbalet' && p.cbL && inp.use && !p.useHeld && !p.dead && PV.ph === 'fight' && D.state === 'play') { p.cbL = false; pvShoot(p, PV_IT.arbalet, 1); p.cbWait = true; }
@@ -14019,7 +14030,7 @@ function pvPearlLand(p, x, y, z) {                       // inci düştüğü ye
   pvHurt(p, { dmg: 5, fallD: 1 });
 }
 function pvTimers(p, dt) {
-  p.cdT += dt; p.iT -= dt; if (p.lgCd > 0) p.lgCd -= dt; if (p.dsT > 0) p.dsT -= dt; if (p.fw > 0) p.fw -= dt; p.hurt -= dt; p.shCd -= dt; p.useCd -= dt; p.swA = Math.max(0, p.swA - dt * 4); if (p.spCd > 0) p.spCd -= dt;
+  p.cdT += dt; p.iT -= dt; if (p.lgCd > 0) p.lgCd -= dt; if (p.dsT > 0) p.dsT -= dt; if (p.stCd > 0) p.stCd -= dt; if (p.fw > 0) p.fw -= dt; p.hurt -= dt; p.shCd -= dt; p.useCd -= dt; p.swA = Math.max(0, p.swA - dt * 4); if (p.spCd > 0) p.spCd -= dt;
   if (p.dead) return;
   if (p.reg > 0) { p.reg -= dt; p.regT += dt; while (p.regT >= p.regI) { p.regT -= p.regI; p.hp = Math.min(20, p.hp + 1); } }
   p.calm += dt; if (p.calm > 4 && p.hp < 20) { p.natT += dt; if (p.natT > 2.5) { p.natT = 0; p.hp = Math.min(20, p.hp + 1); } }
