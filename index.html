@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v230';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v231';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -19248,7 +19248,9 @@ function cyDrift3() {
 }
 let cyDriftHud = 0;
 function cyRoofH(x, y) {                                       // v177: helikopterin altındaki çatı yüksekliği (hastane, gökdelen, AVM…)
-  const i = Math.floor(x / CY_B), j = Math.floor(y / CY_B), L0 = cyLotAt(i, j); if (!L0) return 0; const ak = L0.inA || i + '_' + j, L = L0.inA ? cyLotAt(...ak.split('_').map(Number)) : L0; if (!L || !L.y || L.y === 'ev') return 0;
+  const i = Math.floor(x / CY_B), j = Math.floor(y / CY_B);
+  { const B = cyBlock(i, j); if (B.sm) { let h = 0; for (const q of B.sm) if (x > q[0] && x < q[2] && y > q[1] && y < q[3]) h = Math.max(h, q[4]); return h; } }   // v231: şehrin simgesi (cami vb.) — zıplayarak / helikopterle içinden geçilmesin
+  const L0 = cyLotAt(i, j); if (!L0) return 0; const ak = L0.inA || i + '_' + j, L = L0.inA ? cyLotAt(...ak.split('_').map(Number)) : L0; if (!L || !L.y || L.y === 'ev') return 0;
   const [ai, aj] = ak.split('_').map(Number), b = cyBlock(ai, aj), k = cyBs(L.g), lx = (x - b.x0 - CY_SW) / k, lz = (y - b.y0 - CY_SW) / k;
   if (L.y === 'gokdelen') { const q = CY_BIZP.gokdelen, inn = d => lx > q[0] + d && lx < q[2] - d && lz > q[1] + d && lz < q[3] - d; return (inn(6) ? 60.2 : inn(3.5) ? 56.8 : inn(1) ? 43.3 : inn(0) ? 6.6 : 0) * k; }
   let h = L.y === 'muze' ? cyStepH(x, y) : 0; for (const q of cyLotRects(b, L)) if (q[5] !== 'rampa' && x > q[0] && x < q[2] && y > q[1] && y < q[3]) h = Math.max(h, q[4]); return h;
@@ -20543,7 +20545,7 @@ function cyCityModal(first) {                                   // ilk girişte:
 function cySimgeRects(b) {
   const cx = b.x0 + b.S / 2, cz = b.y0 + b.S / 2, c = CY_CITIES[(CY.cs || 1) - 1] || CY_CITIES[0], R = (r, h) => [cx - r, cz - r, cx + r, cz + r, h];
   switch (c.sm) {
-    case 'cami': return [R(10, 13), [cx - 12, cz - 12, cx - 10, cz - 10, 28], [cx + 10, cz - 12, cx + 12, cz - 10, 28], [cx - 12, cz + 10, cx - 10, cz + 12, 28], [cx + 10, cz + 10, cx + 12, cz + 12, 28]];
+    case 'cami': return [R(10, 13), R(6.6, 17.6), [cx - 12, cz - 12, cx - 10, cz - 10, 28], [cx + 10, cz - 12, cx + 12, cz - 10, 28], [cx - 12, cz + 10, cx - 10, cz + 12, 28], [cx + 10, cz + 10, cx + 12, cz + 12, 28]];
     case 'eyfel': case 'kafes': { const o = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) o.push([cx + sx * 11 - 2, cz + sz * 11 - 2, cx + sx * 11 + 2, cz + sz * 11 + 2, 6]); return o; }
     case 'heykel': return [R(6, 10)];
     case 'kule': case 'tv': return [R(3.5, 60)];
