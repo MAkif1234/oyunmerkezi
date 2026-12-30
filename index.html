@@ -1987,7 +1987,7 @@ document.querySelectorAll('[data-lang-open]').forEach(b => b.onclick = langOpen)
 $('langClose').onclick = () => $('langModal').classList.remove('open');
 const TAU = Math.PI * 2;
 const MAX_LEVEL = 99;
-const APP_VERSION = 'v233';   // her yeni sürümde artır: v2, v3 ...
+const APP_VERSION = 'v234';   // her yeni sürümde artır: v2, v3 ...
 
 /* ================= KAYIT ================= */
 const SAVE_KEY = 'oyunMerkezi.labirentTopu.v1';
@@ -5675,7 +5675,7 @@ function shopFrame(ts) {
 //             arkadaslik/{uidA_uidB}      → {a, b, durum: 'bekliyor'|'kabul', gonderen, gAd, gSlug, aAd, bAd}
 // Canlı:      her kullanıcının kendi MQTT kanalı (oyunmerkezi/v16/u/{uid}) → çevrimiçi sorgusu, istek bildirimi, oyun daveti
 const FR = { list: [], loaded: false, busy: false, err: null, online: new Map(), pingT: null, loadT: null, invTo: null, inv: null, invT: null };
-const GAME_NAMES = { labirent: T("🏁 Labirent Topu"), yuzde: T("% Yüzde Avı"), araba: T("🚗 Araba Yarışı"), ucak: T("🐤 Civciv"), refleks: T("🎯 Refleks"), yilan: T("🐍 Yılan"),
+const GAME_NAMES = { labirent: T("🏁 Labirent Topu"), yuzde: T("% Yüzde Avı"), araba: T("🚗 Araba Yarışı"), sehir: T("🏙️ Şehir"), ucak: T("🐤 Civciv"), refleks: T("🎯 Refleks"), yilan: T("🐍 Yılan"),
   dort: T("🔴 Dört Bağla"), xox: T("❌ XOX"), hokey: T("🏒 Hava Hokeyi"), tugla: T("🧱 Tuğla Kırma"), hafiza: T("🃏 Hafıza Kartları"), sayi: T("🔢 Sayı Birleştirme"),
   kosu: T("🏃 Sonsuz Koşu"), mat: T("➗ Matematik Yarışı"), tank: T("🪖 Tank Savaşı") };
 
@@ -11786,7 +11786,7 @@ function psGame() {
     case 'tgame': return BM.on ? 'bomba' : TK.on ? 'tank' : null;
     case 'game': return 'labirent';
     case 'pct': return 'yuzde';
-    case 'car': return 'araba';
+    case 'car': return C.mode === 'sehir' ? 'sehir' : 'araba';   // v234: şehir ile araba yarışı ayrı sayılır
   }
   return null;
 }
